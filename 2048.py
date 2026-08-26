@@ -9,14 +9,13 @@ SCREEN_HEIGHT = 400
 GRID_SIZE = 4
 TILE_SIZE = 80
 TILE_MARGIN = 10
-FONT_SIZE = 28
+FONT_SIZE = 24
 
 # الألوان
 BACKGROUND_COLOR = (45, 55, 72)
 PANEL_COLOR = (26, 32, 44)
 TEXT_COLOR = (255, 255, 255)
 BUTTON_COLOR = (74, 85, 104)
-BUTTON_HOVER_COLOR = (90, 103, 126)
 
 TILE_COLORS = {
     0: (74, 85, 104),
@@ -31,11 +30,15 @@ TILE_COLORS = {
     512: (47, 133, 90),
     1024: (129, 140, 248),
     2048: (99, 102, 241),
+    # قيم الخلايا الخاصة (Special Tiles Values)
+    -1: (239, 68, 68),   # Bomb (قنبلة - أحمر)
+    -2: (168, 85, 247),  # Wildcard / Joker (جوكر - بنفسجي)
+    -3: (234, 179, 8),   # Virus (فايروس - أصفر خطير)
 }
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pygame.display.set_caption("Helwan 2048 - Pro Edition")
+pygame.display.set_caption("Helwan 2048 - Special Edition")
 
 try:
     icon = pygame.image.load("icon.png")
@@ -52,13 +55,9 @@ class Game2048:
         self.score = 0
         self.high_score = self.load_high_score()
         self.show_about = False
-        
-        # متغيرات التراجع (Undo)
         self.prev_grid = None
         self.prev_score = 0
-        
-        # متغيرات التأثير البصري (Animation)
-        self.animating_tiles = {} # {(r, c): scale_factor}
+        self.animating_tiles = {}
         
         self.add_new_tile()
         self.add_new_tile()
@@ -87,13 +86,35 @@ class Game2048:
         if self.prev_grid is not None:
             self.grid = [row[:] for row in self.prev_grid]
             self.score = self.prev_score
-            self.prev_grid = None  # مسموح تراجع مرة واحدة لكل حركة
+            self.prev_grid = None
 
     def add_new_tile(self):
         empty_cells = [(r, c) for r in range(GRID_SIZE) for c in range(GRID_SIZE) if self.grid[r][c] == 0]
         if empty_cells:
             r, c = random.choice(empty_cells)
-            self.grid[r][c] = 4 if random.random() > 0.9 else 2
+            # احتمالية ظهور الخلايا الخاصة بنسبة 12% تقريباً
+            rand_val = random.random()
+            if rand_val < 0.04:
+                self.grid[r][c] = -1  # Bomb
+            elif rand_val < 0.08:
+                self.grid[r][c] = -2  # Joker
+            elif rand_val < 0.12:
+                self.grid[r][c] = -3  # Virus
+            else:
+                self.grid[r][c] = 4 if random.random() > 0.9 else 2
+
+    def process_virus_tick(self):
+        # الفايروس ياكل خلية عادية جنبه لو سدحته مدة أو مع كل حركة
+        for r in range(GRID_SIZE):
+            for c in range(GRID_SIZE):
+                if self.grid[r][c] == -3:
+                    # ابحث عن جيران عاديين لتدميرهم
+                    neighbors = [(r-1, c), (r+1, c), (r, c-1), (r, c+1)]
+                    for nr, nc in neighbors:
+                        if 0 <= nr < GRID_SIZE and 0 <= nc < GRID_SIZE:
+                            if self.grid[nr][nc] > 0:
+                                self.grid[nr][nc] = 0  # الفايروس دمر الرقم!
+                                break
 
     def move_left(self):
         self.save_state()
@@ -105,8 +126,9 @@ class Game2048:
             row[:] = compressed
             self.score += score_increase
             for c in merged_indices:
-                self.animating_tiles[(r, c)] = 1.25 # تأثير تكبير عند الدمج
+                self.animating_tiles[(r, c)] = 1.25
         if moved:
+            self.process_virus_tick()
             self.update_high_score()
         return moved
 
@@ -125,6 +147,7 @@ class Game2048:
                 c = GRID_SIZE - 1 - idx
                 self.animating_tiles[(r, c)] = 1.25
         if moved:
+            self.process_virus_tick()
             self.update_high_score()
         return moved
 
@@ -143,6 +166,7 @@ class Game2048:
             for r in merged_indices:
                 self.animating_tiles[(r, c)] = 1.25
         if moved:
+            self.process_virus_tick()
             self.update_high_score()
         return moved
 
@@ -163,6 +187,7 @@ class Game2048:
                 r = GRID_SIZE - 1 - idx
                 self.animating_tiles[(r, c)] = 1.25
         if moved:
+            self.process_virus_tick()
             self.update_high_score()
         return moved
 
@@ -172,20 +197,45 @@ class Game2048:
             self.save_high_score()
 
     def compress(self, row):
-        new_row = [value for value in row if value != 0]
+        # إزالة الأصفار مع التعامل مع الخلايا الخاصة
+        new_row = [val for val in row if val != 0]
         score_increase = 0
         merged_indices = []
+        
         i = 0
         while i < len(new_row) - 1:
-            if new_row[i] == new_row[i + 1]:
+            val1 = new_row[i]
+            val2 = new_row[i + 1]
+            
+            # منطق القنبلة (-1): تمسح الصف بالكامل لو قابلت أي رقم
+            if val1 == -1 or val2 == -1:
+                score_increase += 100
+                merged_indices.append(i)
+                new_row = [0] * len(new_row) # تفجير الصف بالكامل
+                break
+            
+            # منطق الجوكر (-2): يندمج مع أي رقم ويضاعفه
+            elif val1 == -2 and val2 > 0:
+                new_row[i] = val2 * 2
+                score_increase += val2 * 2
+                merged_indices.append(i)
+                new_row.pop(i + 1)
+            elif val2 == -2 and val1 > 0:
+                new_row[i] = val1 * 2
+                score_increase += val1 * 2
+                merged_indices.append(i)
+                new_row.pop(i + 1)
+                
+            # الدمج العادي للأرقام المتطابقة أو الفايروس
+            elif val1 == val2 and val1 > 0:
                 new_row[i] *= 2
                 score_increase += new_row[i]
                 merged_indices.append(i)
                 new_row.pop(i + 1)
             i += 1
-        
-        # تتبع مواقع الإندونج الجديدة في الصف بعد التنقية
-        final_row = new_row + [0] * (GRID_SIZE - len(new_row))
+            
+        final_row = [v for v in new_row if v != 0]
+        final_row = final_row + [0] * (GRID_SIZE - len(final_row))
         return final_row, score_increase, merged_indices
 
     def check_game_over(self):
@@ -193,25 +243,23 @@ class Game2048:
             return None
         for r in range(GRID_SIZE):
             for c in range(GRID_SIZE - 1):
-                if self.grid[r][c] == self.grid[r][c + 1]:
+                if self.grid[r][c] == self.grid[r][c + 1] or self.grid[r][c] < 0 or self.grid[r][c+1] < 0:
                     return None
         for c in range(GRID_SIZE):
             for r in range(GRID_SIZE - 1):
-                if self.grid[r][c] == self.grid[r + 1][c]:
+                if self.grid[r][c] == self.grid[r + 1][c] or self.grid[r][c] < 0 or self.grid[r+1][c] < 0:
                     return None
         return "LOSE"
 
     def draw(self):
         screen.fill(BACKGROUND_COLOR)
         
-        # تحديث وتخفيف التأثير البصري للأنيميشن تدريجياً
         anim_keys = list(self.animating_tiles.keys())
         for key in anim_keys:
             self.animating_tiles[key] -= 0.03
             if self.animating_tiles[key] <= 1.0:
                 del self.animating_tiles[key]
 
-        # رسم شبكة اللعبة
         for r in range(GRID_SIZE):
             for c in range(GRID_SIZE):
                 value = self.grid[r][c]
@@ -220,7 +268,6 @@ class Game2048:
                 base_x = c * (TILE_SIZE + TILE_MARGIN) + TILE_MARGIN
                 base_y = r * (TILE_SIZE + TILE_MARGIN) + TILE_MARGIN
                 
-                # تطبيق تأثير الـ Scale Animation لو المربع بيحصل له دمج
                 scale = self.animating_tiles.get((r, c), 1.0)
                 current_size = int(TILE_SIZE * scale)
                 offset = (current_size - TILE_SIZE) // 2
@@ -229,15 +276,24 @@ class Game2048:
                 pygame.draw.rect(screen, color, rect, border_radius=6)
                 
                 if value != 0:
-                    text = font.render(str(value), True, TEXT_COLOR)
+                    # تمييز النصوص للخلايا الخاصة
+                    if value == -1:
+                        txt_str = "BOMB"
+                    elif value == -2:
+                        txt_str = "JOKER"
+                    elif value == -3:
+                        txt_str = "VIRUS"
+                    else:
+                        txt_str = str(value)
+                        
+                    text = font.render(txt_str, True, TEXT_COLOR)
                     text_rect = text.get_rect(center=rect.center)
                     screen.blit(text, text_rect)
 
-        # رسم اللوحة الجانبية (Sidebar)
+        # اللوحة الجانبية
         sidebar_rect = pygame.Rect(410, 0, 140, SCREEN_HEIGHT)
         pygame.draw.rect(screen, PANEL_COLOR, sidebar_rect)
 
-        # عرض النتائج (Score & High Score)
         score_label = font.render("SCORE", True, (160, 174, 192))
         score_val = large_font.render(str(self.score), True, TEXT_COLOR)
         hi_label = font.render("BEST", True, (160, 174, 192))
@@ -248,7 +304,6 @@ class Game2048:
         screen.blit(hi_label, (425, 75))
         screen.blit(hi_val, (425, 95))
 
-        # الأزرار الجانبية (Restart, Undo, About)
         btn_y = 135
         btn_w, btn_h = 115, 32
         
@@ -264,20 +319,19 @@ class Game2048:
         screen.blit(font.render("Undo", True, TEXT_COLOR), (self.undo_btn.x + 32, self.undo_btn.y + 5))
         screen.blit(font.render("About", True, TEXT_COLOR), (self.about_btn.x + 30, self.about_btn.y + 5))
 
-        # نافذة الـ About
         if self.show_about:
             modal_rect = pygame.Rect(75, 80, 400, 240)
             pygame.draw.rect(screen, PANEL_COLOR, modal_rect, border_radius=10)
             pygame.draw.rect(screen, (99, 102, 241), modal_rect, 2, border_radius=10)
             
-            title = large_font.render("Helwan 2048 Pro", True, TEXT_COLOR)
+            title = large_font.render("Helwan 2048 Special", True, TEXT_COLOR)
             dev_by = font.render("Developed by: Saeed Badreldin", True, (56, 178, 172))
-            desc = font.render("Custom Arch Edition - All Rights Reserved", True, (160, 174, 192))
+            desc = font.render("Features: Bomb, Joker & Virus Tiles", True, (160, 174, 192))
             close_hint = font.render("Click anywhere to close", True, (250, 204, 21))
             
-            screen.blit(title, (95, 110))
+            screen.blit(title, (85, 110))
             screen.blit(dev_by, (90, 160))
-            screen.blit(desc, (78, 200))
+            screen.blit(desc, (70, 200))
             screen.blit(close_hint, (120, 255))
 
     def reset(self):
