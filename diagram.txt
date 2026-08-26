@@ -1,0 +1,4 @@
+📁 https://github.com/helwan-linux/hel-2048
+├── 📄 2048.py
+├── 📄 hel-2048.desktop
+└── 📄 icon.png
