@@ -2,8 +2,8 @@
 Type=Application
 Name=Helwan 2048 Pro
 Comment=Custom 2048 Game developed for Helwan Linux
-Exec=/usr/share/helwan-2048/2048.py
-Icon=helwan-2048
+Exec=/usr/bin/hel-2048
+Icon=hel-2048
 Terminal=false
 Categories=Game;LogicGame;
 Keywords=game;2048;puzzle;helwan;
