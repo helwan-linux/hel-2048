@@ -1,4 +1,8 @@
 📁 https://github.com/helwan-linux/hel-2048
 ├── 📄 2048.py
+├── 📄 LICENSE
+├── 📄 PKGBUILD
+├── 📄 README.md
+├── 📄 diagram.txt
 ├── 📄 hel-2048.desktop
 └── 📄 icon.png
