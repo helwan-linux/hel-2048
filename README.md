@@ -22,7 +22,7 @@ Unlike standard 2048 clones, this edition introduces strategic special tiles tha
 Designed to integrate natively with **Helwan Linux** package management and desktop environment:
 
 ```bash
-sudo make install
+install hel-2048
 ```
 
 ---
