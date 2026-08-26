@@ -1,34 +1,111 @@
-Copyright (c) 2026 Saeed Badreldin. All rights reserved.
+# Proprietary Software License
 
-This software, "Helwan 2048 Special Edition", including its source code,
-assets, documentation, artwork, and associated files, is proprietary and
-confidential software owned by Saeed Badreldin.
+**Copyright (c) 2026 Saeed Badreldin. All rights reserved.**
 
-Unauthorized copying, modification, distribution, redistribution,
-sublicensing, publication, reverse engineering, decompilation, or use of
-this software, in whole or in part, via any medium, is strictly prohibited.
+## 1. Ownership and Copyright
 
-This software is exclusively licensed for distribution and use solely
-within the Helwan Linux distribution ("Helwan Linux - A Distro for
-Developers and Creators").
+This software, **"Helwan 2048 Special Edition"**, including but not limited to its source code, executable code, artwork, graphics, icons, assets, documentation, game logic, user interface, and associated files, is proprietary software and is the exclusive intellectual property of **Saeed Badreldin**, except for third-party components expressly identified in this license.
 
-No permission is granted to distribute, modify, incorporate, sublicense,
-sell, commercially exploit, or otherwise use this software outside the
-Helwan Linux distribution without prior explicit written permission from
-the copyright holder.
+All rights not expressly granted by this license are reserved by the copyright holder.
 
-No rights, title, or license are granted except those expressly stated
-in this license.
+## 2. Restricted License
 
-This software is provided "AS IS", without warranty of any kind, express
-or implied, to the maximum extent permitted by applicable law. The
-copyright holder shall not be liable for any claim, damages, or other
-liability arising from the use of this software.
+Permission is granted solely for the distribution and use of **Helwan 2048 Special Edition** as part of the **Helwan Linux** distribution, subject to the terms and restrictions of this license.
 
-For licensing inquiries or permission requests, contact the copyright
-holder directly.
+This permission is limited, non-transferable, non-sublicensable, and does not constitute a transfer of ownership or copyright.
 
-Copyright Holder:
-Saeed Badreldin
+No license is granted to use this software independently from Helwan Linux unless explicit written permission is obtained from the copyright holder.
 
-© 2026 Saeed Badreldin. All rights reserved.
+## 3. Prohibited Activities
+
+Without prior explicit written permission from the copyright holder, you may not:
+
+* Copy this software or any substantial portion of it.
+* Modify, adapt, translate, or create derivative works from this software.
+* Redistribute or republish this software outside Helwan Linux.
+* Incorporate this software, or any substantial portion of it, into another software project.
+* Sell, rent, lease, sublicense, or commercially exploit this software.
+* Repackage or rebrand this software for another distribution or operating system.
+* Remove, alter, or obscure copyright, ownership, license, or attribution notices.
+* Use the source code, assets, artwork, or game logic to create a substantially similar derivative product.
+* Reverse engineer, decompile, disassemble, or otherwise attempt to derive proprietary source code from distributed binaries, except where such restriction is prohibited by applicable law.
+* Upload, mirror, publish, or distribute copies of this software through unauthorized repositories, websites, package archives, app stores, or other distribution channels.
+* Claim ownership of this software or represent this software as your own work.
+
+## 4. Helwan Linux Distribution
+
+This software is specifically authorized for distribution and use within:
+
+**Helwan Linux — A Distro for Developers and Creators**
+
+The permission granted under this license does not authorize redistribution of the software as an independent application outside the Helwan Linux ecosystem.
+
+Any separate distribution, fork, repackaging, or incorporation into another operating system or software distribution requires prior written authorization from the copyright holder.
+
+## 5. Third-Party Components
+
+This software uses the **Pygame** library as a third-party dependency.
+
+Pygame is not owned by the copyright holder of this software and remains subject to its own copyright, license, and attribution requirements.
+
+The Pygame library is distributed under the GNU Lesser General Public License (LGPL), and its own license terms remain applicable to Pygame itself.
+
+This license applies only to the original code, assets, artwork, documentation, and other materials created for **"Helwan 2048 Special Edition"** by **Saeed Badreldin**.
+
+Nothing in this license is intended to modify, restrict, or supersede the license rights applicable to Pygame or any other third-party component.
+
+## 6. No Implied Rights
+
+No rights, permissions, licenses, ownership interests, or other authorization are granted by implication, estoppel, exhaustion, or otherwise, except those expressly stated in this license.
+
+Access to the source code, including access through a public source-code repository, does not constitute permission to copy, modify, redistribute, sublicense, or commercially exploit the software.
+
+## 7. Copyright and Attribution
+
+All copies or authorized distributions of this software must retain all existing copyright and proprietary notices.
+
+The following notice must remain intact:
+
+**Copyright (c) 2026 Saeed Badreldin. All rights reserved.**
+
+Removal or alteration of copyright and proprietary notices is prohibited.
+
+## 8. Termination
+
+Any permission granted under this license automatically terminates upon violation of any material term of this license.
+
+Upon termination, the recipient must immediately cease all unauthorized use, copying, modification, distribution, and exploitation of the software and, where legally required, remove unauthorized copies under their control.
+
+Termination does not limit any other rights or remedies available to the copyright holder under applicable law.
+
+## 9. No Warranty
+
+To the maximum extent permitted by applicable law, this software is provided **"AS IS"** and **"AS AVAILABLE"**, without warranties of any kind, whether express, implied, statutory, or otherwise.
+
+The copyright holder disclaims all warranties, including but not limited to warranties of merchantability, fitness for a particular purpose, title, non-infringement, accuracy, reliability, and availability.
+
+## 10. Limitation of Liability
+
+To the maximum extent permitted by applicable law, the copyright holder shall not be liable for any direct, indirect, incidental, special, consequential, exemplary, or other damages arising from or relating to the use, inability to use, distribution, or possession of this software.
+
+Nothing in this license shall exclude or limit liability where such exclusion or limitation is prohibited by applicable law.
+
+## 11. Legal Compliance
+
+Nothing in this license is intended to restrict any right that cannot legally be restricted under applicable law.
+
+If any provision of this license is determined to be invalid or unenforceable, the remaining provisions shall remain in full force and effect to the maximum extent permitted by law.
+
+## 12. Written Permission
+
+Any exception to this license must be granted explicitly and in writing by the copyright holder.
+
+Verbal permission, informal statements, comments, repository discussions, or third-party claims of authorization do not constitute a modification or waiver of this license unless legally valid and expressly authorized by the copyright holder.
+
+## 13. Copyright Holder
+
+**Saeed Badreldin**
+
+Copyright © 2026 Saeed Badreldin.
+
+**All rights reserved.**
