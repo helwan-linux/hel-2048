@@ -3,27 +3,41 @@
 pkgname=hel-2048
 pkgver=1.0.0
 pkgrel=1
-pkgdesc="Ultimate 2048 game for Helwan Linux"
+pkgdesc="Helwan 2048 Special Edition - A proprietary 2048 game for Helwan Linux"
 arch=('x86_64')
 url="https://github.com/helwan-linux/hel-2048"
-license=('MIT')
+license=('custom')
 depends=('python' 'python-pygame')
 
 source=("git+https://github.com/helwan-linux/hel-2048.git")
 sha256sums=('SKIP')
 
 package() {
-    cd "hel-2048"
-    
-    # إنشاء المجلدات وتوزيع الملفات باحترافية
-    install -Dm755 "2048.py" "$pkgdir/usr/share/hel-2048/2048.py"
-    
-    # ربط أمر التشغيل السريع في bin
-    install -d "$pkgdir/usr/bin"
-    echo -e '#!/bin/bash\npython3 /usr/share/hel-2048/2048.py' > "$pkgdir/usr/bin/hel-2048"
-    chmod +x "$pkgdir/usr/bin/hel-2048"
+    cd "$srcdir/hel-2048"
 
-    # الأيقونة وملف الـ Desktop
-    install -Dm644 "icon.png" "$pkgdir/usr/share/pixmaps/hel-2048.png"
-    install -Dm644 "hel-2048.desktop" "$pkgdir/usr/share/applications/hel-2048.desktop"
+    # Main game
+    install -Dm755 "2048.py" \
+        "$pkgdir/usr/share/hel-2048/2048.py"
+
+    # Launcher
+    install -d "$pkgdir/usr/bin"
+
+    cat > "$pkgdir/usr/bin/hel-2048" <<'EOF'
+#!/bin/sh
+exec /usr/bin/python3 /usr/share/hel-2048/2048.py "$@"
+EOF
+
+    chmod 755 "$pkgdir/usr/bin/hel-2048"
+
+    # Application icon
+    install -Dm644 "icon.png" \
+        "$pkgdir/usr/share/pixmaps/hel-2048.png"
+
+    # Desktop entry
+    install -Dm644 "hel-2048.desktop" \
+        "$pkgdir/usr/share/applications/hel-2048.desktop"
+
+    # Proprietary license
+    install -Dm644 "LICENSE" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
