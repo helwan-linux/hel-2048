@@ -1,4 +1,4 @@
-# Maintainer: Saeed Badreldin <saeed@helwanlinux.org>
+# Maintainer: Saeed Badreldin <helwanlinux@gmail.com>
 
 pkgname=hel-2048
 pkgver=1.0.0
@@ -18,6 +18,10 @@ package() {
     # Main game
     install -Dm755 "2048.py" \
         "$pkgdir/usr/share/hel-2048/2048.py"
+
+    # Tile system
+    install -Dm644 "helwan_tiles.py" \
+        "$pkgdir/usr/share/hel-2048/helwan_tiles.py"
 
     # Game icon used by Pygame
     install -Dm644 "icon.png" \
