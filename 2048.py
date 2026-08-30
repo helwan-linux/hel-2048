@@ -4,20 +4,27 @@ import random
 import sys
 
 import pygame
-
+import helwan_tiles as ht
 
 # ============================================================
 # Helwan 2048 - Special Edition
 # Copyright (c) 2026 Saeed Badreldin. All rights reserved.
 # ============================================================
 
-# إعدادات الشاشة
-SCREEN_WIDTH = 550
-SCREEN_HEIGHT = 400
+# إعدادات الشاشة (تم توسيع الشاشة قليلاً لإعطاء مرونة كاملة للوحة الجانبية)
+# SCREEN_WIDTH = 780
+# SCREEN_HEIGHT = 550
+# GRID_SIZE = 4
+# TILE_SIZE = 115
+# TILE_MARGIN = 12
+# FONT_SIZE = 30
+
+SCREEN_WIDTH = 840
+SCREEN_HEIGHT = 600
 GRID_SIZE = 4
-TILE_SIZE = 80
-TILE_MARGIN = 10
-FONT_SIZE = 24
+TILE_SIZE = 125
+TILE_MARGIN = 14
+FONT_SIZE = 34
 
 # مسار ملفات اللعبة القابلة للتغيير
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -61,8 +68,11 @@ TILE_COLORS = {
     -1: (239, 68, 68),     # Bomb
     -2: (168, 85, 247),    # Joker
     -3: (234, 179, 8),     # Virus
-}
-
+    
+	# الخلايا الخاصة والجديدة (تأتي من ملف helwan_tiles)
+    -4: (15, 23, 42),      # Black Hole (ثقب أسود)
+    -5: (14, 165, 233),    # Mirror (مرآة)
+	}
 
 # ============================================================
 # تهيئة Pygame
@@ -86,7 +96,7 @@ except (pygame.error, OSError):
     pass
 
 font = pygame.font.Font(None, FONT_SIZE)
-large_font = pygame.font.Font(None, 36)
+large_font = pygame.font.Font(None, 46)
 
 
 class Game2048:
@@ -110,17 +120,17 @@ class Game2048:
         # Animation للخلايا المدمجة
         self.animating_tiles = {}
 
-        # أزرار الواجهة
+        # أزرار الواجهة (تم إزاحتها لليمين لتتوافق مع اللوحة الجانبية الجديدة)
         self.restart_btn = pygame.Rect(
-            422, 135, 115, 32
+            590, 170, 155, 42
         )
 
         self.undo_btn = pygame.Rect(
-            422, 177, 115, 32
+            590, 224, 155, 42
         )
 
         self.about_btn = pygame.Rect(
-            422, 219, 115, 32
+            590, 278, 155, 42
         )
 
         self.add_new_tile()
@@ -242,6 +252,14 @@ class Game2048:
         elif rand_val < 0.12:
             self.grid[r][c] = -3
 
+        # 3% Black Hole
+        elif rand_val < 0.15:
+            self.grid[r][c] = -4
+
+        # 3% Mirror
+        elif rand_val < 0.18:
+            self.grid[r][c] = -5
+
         # الأرقام العادية
         else:
             self.grid[r][c] = (
@@ -344,6 +362,10 @@ class Game2048:
 
         if moved:
             self.process_virus_tick()
+            ht.process_black_hole_effect(
+                self.grid,
+                GRID_SIZE
+            )
             self.update_high_score()
         else:
             # لا توجد حركة:
@@ -409,6 +431,10 @@ class Game2048:
 
         if moved:
             self.process_virus_tick()
+            ht.process_black_hole_effect(
+                self.grid,
+                GRID_SIZE
+            )
             self.update_high_score()
         else:
             self.grid = original_grid
@@ -456,6 +482,34 @@ class Game2048:
                 new_row = [0] * len(new_row)
 
                 break
+
+            # ------------------------------------------------
+            # Black Hole (-4)
+            # ------------------------------------------------
+
+            elif val1 == -4 and val2 != 0:
+                score_increase += 150
+                merged_indices.append(i)
+                new_row.pop(i + 1)
+
+            elif val2 == -4 and val1 != 0:
+                score_increase += 150
+                merged_indices.append(i)
+                new_row.pop(i)
+
+            # ------------------------------------------------
+            # Mirror (-5)
+            # ------------------------------------------------
+
+            elif val1 == -5 and val2 > 0:
+                new_row[i] = val2
+                score_increase += val2
+                merged_indices.append(i)
+
+            elif val2 == -5 and val1 > 0:
+                new_row[i + 1] = val1
+                score_increase += val1
+                merged_indices.append(i + 1)
 
             # ------------------------------------------------
             # Joker + رقم
@@ -580,7 +634,7 @@ class Game2048:
                 del self.animating_tiles[key]
 
         # ----------------------------------------------------
-        # رسم اللوحة
+        # رسم اللوحة (شبكة المربعات)
         # ----------------------------------------------------
 
         for r in range(GRID_SIZE):
@@ -628,7 +682,7 @@ class Game2048:
                     screen,
                     color,
                     rect,
-                    border_radius=6
+                    border_radius=8
                 )
 
                 if value != 0:
@@ -641,6 +695,12 @@ class Game2048:
 
                     elif value == -3:
                         txt_str = "VIRUS"
+
+                    elif value == -4:
+                        txt_str = "HOLE"
+
+                    elif value == -5:
+                        txt_str = "MIRROR"
 
                     else:
                         txt_str = str(value)
@@ -661,13 +721,13 @@ class Game2048:
                     )
 
         # ----------------------------------------------------
-        # اللوحة الجانبية
+        # اللوحة الجانبية (شريط الاسكور والأزرار)
         # ----------------------------------------------------
 
         sidebar_rect = pygame.Rect(
-            410,
+            560,
             0,
-            140,
+            220,
             SCREEN_HEIGHT
         )
 
@@ -695,7 +755,7 @@ class Game2048:
             (160, 174, 192)
         )
 
-        hi_val = font.render(
+        hi_val = large_font.render(
             str(self.high_score),
             True,
             (250, 204, 21)
@@ -703,49 +763,49 @@ class Game2048:
 
         screen.blit(
             score_label,
-            (425, 15)
+            (580, 20)
         )
 
         screen.blit(
             score_val,
-            (425, 38)
+            (580, 48)
         )
 
         screen.blit(
             hi_label,
-            (425, 75)
+            (580, 95)
         )
 
         screen.blit(
             hi_val,
-            (425, 95)
+            (580, 123)
         )
 
         # ----------------------------------------------------
         # الأزرار
         # ----------------------------------------------------
 
-        btn_y = 135
-        btn_w = 115
-        btn_h = 32
+        btn_y = 170
+        btn_w = 155
+        btn_h = 42
 
         self.restart_btn = pygame.Rect(
-            422,
+            590,
             btn_y,
             btn_w,
             btn_h
         )
 
         self.undo_btn = pygame.Rect(
-            422,
-            btn_y + 42,
+            590,
+            btn_y + 54,
             btn_w,
             btn_h
         )
 
         self.about_btn = pygame.Rect(
-            422,
-            btn_y + 84,
+            590,
+            btn_y + 108,
             btn_w,
             btn_h
         )
@@ -754,21 +814,21 @@ class Game2048:
             screen,
             BUTTON_COLOR,
             self.restart_btn,
-            border_radius=5
+            border_radius=6
         )
 
         pygame.draw.rect(
             screen,
             BUTTON_COLOR,
             self.undo_btn,
-            border_radius=5
+            border_radius=6
         )
 
         pygame.draw.rect(
             screen,
             BUTTON_COLOR,
             self.about_btn,
-            border_radius=5
+            border_radius=6
         )
 
         screen.blit(
@@ -778,8 +838,8 @@ class Game2048:
                 TEXT_COLOR
             ),
             (
-                self.restart_btn.x + 20,
-                self.restart_btn.y + 5
+                self.restart_btn.x + 32,
+                self.restart_btn.y + 8
             )
         )
 
@@ -790,8 +850,8 @@ class Game2048:
                 TEXT_COLOR
             ),
             (
-                self.undo_btn.x + 32,
-                self.undo_btn.y + 5
+                self.undo_btn.x + 50,
+                self.undo_btn.y + 8
             )
         )
 
@@ -802,8 +862,8 @@ class Game2048:
                 TEXT_COLOR
             ),
             (
-                self.about_btn.x + 30,
-                self.about_btn.y + 5
+                self.about_btn.x + 46,
+                self.about_btn.y + 8
             )
         )
 
@@ -814,25 +874,25 @@ class Game2048:
         if self.show_about:
 
             modal_rect = pygame.Rect(
-                75,
-                80,
-                400,
-                240
+                135,
+                100,
+                510,
+                320
             )
 
             pygame.draw.rect(
                 screen,
                 PANEL_COLOR,
                 modal_rect,
-                border_radius=10
+                border_radius=12
             )
 
             pygame.draw.rect(
                 screen,
                 (99, 102, 241),
                 modal_rect,
-                2,
-                border_radius=10
+                3,
+                border_radius=12
             )
 
             title = large_font.render(
@@ -848,7 +908,7 @@ class Game2048:
             )
 
             desc = font.render(
-                "Features: Bomb, Joker & Virus Tiles",
+                "Features: Bomb, Joker, Virus, Hole & Mirror",
                 True,
                 (160, 174, 192)
             )
@@ -861,22 +921,22 @@ class Game2048:
 
             screen.blit(
                 title,
-                (85, 110)
+                (155, 140)
             )
 
             screen.blit(
                 dev_by,
-                (90, 160)
+                (155, 200)
             )
 
             screen.blit(
                 desc,
-                (70, 200)
+                (155, 250)
             )
 
             screen.blit(
                 close_hint,
-                (120, 255)
+                (185, 330)
             )
 
     # ========================================================
@@ -989,8 +1049,10 @@ def main():
                     game.prev_grid = old_grid
                     game.prev_score = old_score
 
-                    # إضافة خلية جديدة
-                    game.add_new_tile()
+                    (
+                        # إضافة خلية جديدة
+                        game.add_new_tile()
+                    )
 
                     # فحص نهاية اللعبة
                     if game.check_game_over() == "LOSE":
