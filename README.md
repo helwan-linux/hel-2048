@@ -19,6 +19,35 @@ Unlike standard 2048 clones, this edition introduces strategic special tiles tha
 * **🎯 Strategic Gameplay:** Special tiles introduce risk, reward, board manipulation, and tactical decision-making beyond traditional 2048 mechanics.
 
 
+## 🕹️ Game Modes
+
+Pick a mode from the new main menu (press `1` / `2`, use the arrows + Enter, or click a card):
+
+* **✨ Special Edition** – the original Helwan gameplay with Bomb, Joker, Virus, Black Hole and Mirror tiles, in a dark cosmic theme.
+* **🏛️ Classic** – the timeless 2048: numbers only, no special tiles, in a warm classic theme.
+
+Each mode keeps its own high score.
+
+## ⌨️ Controls
+
+| Key | Action |
+|-----|--------|
+| Arrows / WASD / mouse swipe | Move tiles |
+| `N` or `R` | New game |
+| `U` / `Backspace` / `Ctrl+Z` | Undo last move |
+| `M` | Sound on / off |
+| `Esc` | Back to main menu |
+| `I` | About |
+| `F11` | Fullscreen |
+
+## 🎨 What's new in this version
+
+* Smooth sliding, merge-pop and spawn animations
+* Particle effects, screen shake on bombs, animated special tiles
+* Main menu with live previews, resizable / fullscreen window
+* Game Over and "You Win" overlays (keep playing after 2048)
+* Built-in generated sound effects (no extra files needed)
+
 ## 📦 Installation & Integration
 
 Designed to integrate natively with **Helwan Linux** package management and desktop environment:
